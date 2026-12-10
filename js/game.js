@@ -28,7 +28,7 @@ let cooldownDaño;
 
 
 const invulnerabilidad = 90;
-const rondasParaTienda = 1; //ASD
+const rondasParaTienda = 3; //ASD
 const anchoBala = 5;
 const largoBala = 10;
 
@@ -321,9 +321,9 @@ function iniciarJuego(){
     oleadaActual = 1;
     cantidadRoks = 3;
     velocidadDisparo = 15;
-    cadenciaDisparo = 10; //ASD
+    cadenciaDisparo = 30; //ASD
     ilya.velocidad = 6;
-    dañoBala = 100; //ASD
+    dañoBala = 15; //ASD
     cooldownDisparo = 0;
     cooldownDaño = 0;
     periodoCompra = false;
