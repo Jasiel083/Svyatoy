@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Svyatoy</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="game-container">
+        <div id="HUD">
+            Tiempo: <span id="Tiempo">00</span>
+            Vida: <span id="Vida">3</span> 
+            Monedas: <span id="Monedas">0</span> 
+            Oleada: <span id="Oleada">1</span> 
+            Velocidad: <span id="Velocidad">6</span> 
+            Cadencia: <span id="Cadencia">30</span>  
+            Daño: <span id="Daño">15</span>
+        </div>
+        <canvas id="gameCanvas" width="1700" height="900"></canvas>
+    </div>
+
+        <script src="https://unpkg.com/kontra@10.0.2/kontra.min.js"></script>
+        <script src="js/game.js"></script>
+</body>
+</html>
