@@ -26,9 +26,8 @@ let cadenciaDisparo;
 let dañoBala;
 let cooldownDaño;
 
-
 const invulnerabilidad = 90;
-const rondasParaTienda = 3; //ASD
+const rondasParaTienda = 4;
 const anchoBala = 5;
 const largoBala = 10;
 
@@ -36,11 +35,11 @@ const largoBala = 10;
 let periodoCompra = false;
 let pausa = false
 let gameOver = false;
-let pantallaCarga = true;
+let pantallaPrincipal = true;
 let mostrarControles = false;
 
 //Precios tienda
-let precioCorazon = 20;
+let precioVida = 20;
 let precioVelocidad = 10;
 let precioDaño = 10;
 let precioCadencia = 5;
@@ -52,22 +51,41 @@ let dañoMaximo = 40;
 let cadenciaMaxima = 10;
 
 //Textos
-let textoPausaContinuar = crearTexto('Presione P para continuar', 40, canvas.height - 40, 30, 'white', 0);
-let textoPausaMenu = crearTexto('Presione X para volver al menu principal', canvas.width - 100, canvas.height - 40, 30, 'white', 1);
+//Creacion de textos
+function crearTexto(texto, x, y, tamano, color, anclaX){
+    return Text({
+        text: texto,
+        font: tamano + 'px MedievalSharp',
+        color: color,
+        x: x,
+        y: y,
+        anchor: {x: anclaX, y: 0.5}
+    });
+}
 
-//Game Over (cuarto inferior: de y = 675 a 900)
-let textoGameOver = crearTexto('Presione N para iniciar un nuevo juego o X para volver al menu principal', canvas.width / 2, 790, 36, 'white', 0.5);
-
-//Tienda
-let textosTienda = [
-    crearTexto('Corazon: ' + precioCorazon + ' monedas, R para comprar', 40, 40, 30, 'gold', 0),
-    crearTexto('Velocidad: ' + precioVelocidad + ' monedas, T para comprar', canvas.width - 100, 40, 30, 'gold', 1),
-    crearTexto('Daño: ' + precioDaño + ' monedas, F para comprar', 40, canvas.height - 40, 30, 'gold', 0),
-    crearTexto('Cadencia: ' + precioCadencia + ' monedas, G para comprar', canvas.width - 100, canvas.height - 40, 30, 'gold', 1),
-    crearTexto('Presione Enter para continuar', canvas.width / 2, canvas.height - 100, 36, 'white', 0.5)
+//Pausa
+let textosPausa = [
+    crearTexto('Presione P para continuar', 40, canvas.height - 40, 30, 'white', 0),
+    crearTexto('Presione X para volver al menu principal', canvas.width - 100, canvas.height - 40, 30, 'white', 1),
 ];
 
-//Controles (se muestran sobre la pantalla principal)
+//Game Over
+let textosGameOver = [
+    crearTexto('GAME OVER', canvas.width / 2, 400, 100, '#bd0000', 0.45),
+    crearTexto('Presione N para iniciar un nuevo juego', canvas.width / 2, canvas.height - 200, 25, '#ffffff96', 0.6),
+    crearTexto('Presione X para volver al menu principal', canvas.width / 2, canvas.height - 100, 25, '#ffffff96', 0.6),
+]
+//Tienda
+let textosTienda = [
+    crearTexto('TIENDA', canvas.width / 2, 150, 70, '#d4af37', 0.5),
+    crearTexto('Velocidad: ' + precioVelocidad + ' monedas, T para comprar', canvas.width / 2, 300, 36, 'white', 0.5),
+    crearTexto('Vida: ' + precioVida + ' monedas, R para comprar', canvas.width / 2, 370, 36, 'white', 0.5),
+    crearTexto('Daño: ' + precioDaño + ' monedas, F para comprar', canvas.width / 2, 440, 36, 'white', 0.5),
+    crearTexto('Cadencia: ' + precioCadencia + ' monedas, G para comprar', canvas.width / 2, 510, 36, 'white', 0.5),
+    crearTexto('Presione Enter para continuar', canvas.width / 2, canvas.height - 100, 36, 'white', 0.5),
+];
+
+//Controles
 let textosControles = [
     crearTexto('CONTROLES', canvas.width / 2, 150, 70, '#d4af37', 0.5),
     crearTexto('W A S D: Movimiento', canvas.width / 2, 300, 36, 'white', 0.5),
@@ -78,57 +96,14 @@ let textosControles = [
     crearTexto('Presione H para volver', canvas.width / 2, 760, 30, 'gold', 0.5)
 ];
 
-//GAME OVER
-let gameOverText = Text({
-    text: 'GAME OVER',
-    font: '60px Times New Roman',
-    color: 'red',
-    x: canvas.width/2,
-    y: canvas.height/2,
-    anchor: {x: 0.5, y: 0.5}
-})
+//Main Screen
+let textosMainScreen = [
+    crearTexto('Svyatoy', canvas.width / 2, canvas.height / 6, 150, '#d4af37', 0.6),
+    crearTexto('Presione N para comenzar', canvas.width * 0.65, 400, 34, 'white', 0.5),
+    crearTexto('Presione H para ver los controles', canvas.width * 0.65, 500, 34, 'white', 0.5)
+];
 
-//Periodo de compra
-let gameCompraText = Text({
-    text: 'TIENDA',
-    font: '60px Times New Roman',
-    color: 'blue',
-    x: canvas.width/2,
-    y: 100,
-    anchor: {x: 0.5, y: 0.5}
-})
-
-//Textos
-//Textos
-//Pantalla de inicio
-let textoTitulo = Text({
-    text: 'Svyatoy',
-    font: '150px MedievalSharp',
-    color: '#d4af37',
-    x: canvas.width / 2,
-    y: canvas.height / 6,
-    anchor: {x: 0.5, y: 0.5}
-});
-
-let textoComenzar = Text({
-    text: 'Presione N para comenzar el juego.',
-    font: '34px MedievalSharp',
-    color: 'white',
-    x: canvas.width * 0.65,
-    y: 400,
-    anchor: {x: 0.5, y: 0.5}
-});
-
-let textoControles = Text({
-    text: 'Presione H para ver controles.',
-    font: '34px MedievalSharp',
-    color: 'white',
-    x: canvas.width * 0.65,
-    y: 500,
-    anchor: {x: 0.5, y: 0.5}
-});
-
-//Declaracion de sprites
+//Entidades
 //Jugador
 let ilya = Sprite({
     x: canvas.width /2,
@@ -152,19 +127,64 @@ let tipoRoks = [
 ]
 
 //Funciones
-//Movimiento del Jugador
-//Función auxiliar
-function crearTexto(texto, x, y, tamano, color, anclaX){
-    return Text({
-        text: texto,
-        font: tamano + 'px MedievalSharp',
-        color: color,
-        x: x,
-        y: y,
-        anchor: {x: anclaX, y: 0.5}
-    });
+//Nuevo Juego
+function iniciarJuego(){
+    monedas = 0;
+    oleadaActual = 1;
+    cantidadRoks = 3;
+    velocidadDisparo = 15;
+    cadenciaDisparo = 30; //ASD
+    ilya.velocidad = 6;
+    dañoBala = 15; //ASD
+    cooldownDisparo = 0;
+    cooldownDaño = 0;
+    periodoCompra = false;
+    pausa = false;
+    ilya.vida = 1
+    roks = [];
+    balas = [];
+    oleadas = [];
+    ilya.x = canvas.width /2;
+    ilya.y = canvas.height/2;
+    generarOleada(1, cantidadRoks)
+    gameOver = false;
 }
 
+//Funciones render
+function gameOverScreen(){
+    context.fillStyle = "#000000e8"
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    for( t of textosGameOver){
+        t.render();
+    }
+}
+
+function mainScreen(){
+    context.drawImage(imgMainScreen, 0, 0, canvas.width, canvas.height);
+    if(mostrarControles){
+        for(t of textosControles){
+            t.render();
+        }
+    }else{
+        for(t of textosMainScreen){
+            t.render();
+        }
+    }
+}
+
+function compras(){
+    context.fillStyle = "#666262c5"
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    for(t of textosTienda){
+        t.render();
+    }
+}
+
+function pausaF(){
+    for(t of textosPausa){
+        t.render();
+    }
+}
 
 //Movimiento Jugador
 function movimientoIlya(){
@@ -248,10 +268,11 @@ function disparoIlya(){
     }
 }
 
+//Teclas
 //Compras
 onKey('r', function(){
-    if(periodoCompra && monedas >= precioCorazon && ilya.vida < vidaMaxima){
-        monedas -= precioCorazon;
+    if(periodoCompra && monedas >= precioVida && ilya.vida < vidaMaxima){
+        monedas -= precioVida;
         ilya.vida +=1
     }
 })
@@ -280,7 +301,7 @@ onKey('g', function(){
 //Volver a la pantalla principal
 onKey('x', function(){
     if(gameOver == true || pausa == true){
-        pantallaCarga = true;
+        pantallaPrincipal = true;
         iniciarJuego();
     }
 })
@@ -304,39 +325,18 @@ onKey('p', function(){
 
 //Nuevo Juego
 onKey('n', function(){
-    if((pantallaCarga == true && mostrarControles == false)|| gameOver == true){
-        pantallaCarga = false;
+    if((pantallaPrincipal == true && mostrarControles == false)|| gameOver == true){
+        pantallaPrincipal = false;
         iniciarJuego();
     }
 })
 
+//Controles
 onKey('h', function(){
-    if(pantallaCarga == true){
+    if(pantallaPrincipal == true){
         mostrarControles = !mostrarControles;
     }
 })
-
-function iniciarJuego(){
-    monedas = 0;
-    oleadaActual = 1;
-    cantidadRoks = 3;
-    velocidadDisparo = 15;
-    cadenciaDisparo = 30; //ASD
-    ilya.velocidad = 6;
-    dañoBala = 15; //ASD
-    cooldownDisparo = 0;
-    cooldownDaño = 0;
-    periodoCompra = false;
-    pausa = false;
-    ilya.vida = 3
-    roks = [];
-    balas = [];
-    oleadas = [];
-    ilya.x = canvas.width /2;
-    ilya.y = canvas.height/2;
-    generarOleada(1, cantidadRoks)
-    gameOver = false;
-}
 
 //Oleadas
 function generarOleada(numero, cantidad){
@@ -346,10 +346,10 @@ function generarOleada(numero, cantidad){
     let tipo
     let indice
 
-    if(numero <= 6){
+    if(numero < 6){
         tipos = 2;
         cantidadRoks = 3;
-    }else if(numero <= 9){
+    }else if(numero < 9){
         tipos = 3;
         cantidadRoks = 5;
     }else{
@@ -398,7 +398,7 @@ let loop = GameLoop({
         }
 
         if(gameOver) return;
-        if(pantallaCarga) return;
+        if(pantallaPrincipal) return;
 
         //PeriodoCompra
         if(periodoCompra) return;
@@ -491,50 +491,25 @@ let loop = GameLoop({
             rok.render();
         }
 
-        context.shadowColor = 'black';
-        context.shadowBlur = 8;
-        context.shadowOffsetX = 3;
-        context.shadowOffsetY = 3;
-
         //Pausa
-        if(pausa && !gameOver && !periodoCompra && !pantallaCarga){
-            textoPausaContinuar.render();
-            textoPausaMenu.render();
+        if(pausa && !gameOver && !periodoCompra && !pantallaPrincipal){
+            pausaF();
         }
 
         //GameOver
         if(gameOver == true) {
-            context.drawImage(imgGameOver, 0, 0, canvas.width, canvas.height);
-            textoGameOver.render();
+            gameOverScreen();
         }
 
         //Periodo Compra
         if(periodoCompra){
-            context.drawImage(imgTienda, 0, 0, canvas.width, canvas.height);
-            for(let t of textosTienda){
-                t.render();
-            }
+            compras();
         }
 
         //Pantalla de carga
-        if(pantallaCarga == true){
-            context.drawImage(imgMainScreen, 0, 0, canvas.width, canvas.height);
-
-            if(mostrarControles){
-                context.fillStyle = 'rgba(0, 0, 0, 0.75)';
-                context.fillRect(0, 0, canvas.width, canvas.height);
-                for(let t of textosControles){
-                    t.render();
-                }
-            }else{
-                textoTitulo.render();
-                textoComenzar.render();
-                textoControles.render();
-            }
+        if(pantallaPrincipal == true){
+            mainScreen();
         }
-        context.shadowBlur = 0;
-        context.shadowOffsetX = 0;
-        context.shadowOffsetY = 0;
         }
     });
 
@@ -548,10 +523,8 @@ Promise.all([
     loadImage('assets/rok4.png'),
     loadImage('assets/rok5.png'),
     loadImage('assets/fondo.png'),
-    loadImage('assets/tienda.png'),
-    loadImage('assets/game_over.png'),
     loadImage('assets/main_screen.png'),
-]).then(([imgIlya,imgRok1, imgRok2, imgRok3, imgRok4, imgRok5, fondo, tienda, game_over, main_screen]) => {
+]).then(([imgIlya,imgRok1, imgRok2, imgRok3, imgRok4, imgRok5, fondo, main_screen]) => {
     ilya.image = imgIlya
     tipoRoks[0].image = imgRok1;
     tipoRoks[1].image = imgRok2;
@@ -559,8 +532,6 @@ Promise.all([
     tipoRoks[3].image = imgRok4;
     tipoRoks[4].image = imgRok5;
     imgFondo = fondo;
-    imgTienda = tienda;
-    imgGameOver = game_over;
     imgMainScreen = main_screen;
 
     generarOleada(1,cantidadRoks)
