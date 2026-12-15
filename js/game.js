@@ -140,7 +140,7 @@ function iniciarJuego(){
     cooldownDaño = 0;
     periodoCompra = false;
     pausa = false;
-    ilya.vida = 1
+    ilya.vida = 5
     roks = [];
     balas = [];
     oleadas = [];
@@ -367,13 +367,13 @@ function generarOleada(numero, cantidad){
         }while (Math.abs(x - ilya.x) < 250 && Math.abs(y - ilya.y) < 250)
 
         roks.push(Sprite({
-            ...tipo, x: x, y:y, oleada: numero
+            ...tipo, x: x, y: y, oleada: numero
         }));
     }
 
     oleadas.push({
         numero: numero,
-        tiempo: 300,
+        tiempo: 600,
         eliminada: false,
         recompensa: 20,
         bonus: 10
@@ -442,12 +442,12 @@ let loop = GameLoop({
                 }
                 oleada.eliminada = true;
             }
-            if(oleada.tiempo == 0 && oleada.numero == oleadaActual){
+            if(oleada.numero == oleadaActual){
                 if(oleadaActual % rondasParaTienda == 0){
                     if(roks.length == 0){
                         periodoCompra = true
                     }
-                }else{
+                }else if(oleada.tiempo == 0 || oleada.eliminada){
                     oleadaActual += 1;
                     generarOleada(oleadaActual, cantidadRoks);
                 }
